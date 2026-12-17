@@ -31,6 +31,9 @@ let visibleColumns = [
     'IR_Phone_Number'
 ];
 let allColumns = [];
+const columnWidths = new Map();
+const MIN_COLUMN_WIDTH = 56;
+const MAX_COLUMN_WIDTH = 720;
 
 // Initialize the table
 document.addEventListener('DOMContentLoaded', function() {
@@ -84,13 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fetchDatabase();
 
     // Add event listeners for sorting
-    const sortableHeaders = document.querySelectorAll('th.sortable');
-    sortableHeaders.forEach(header => {
-        header.addEventListener('click', function() {
-            const column = this.getAttribute('data-column');
-            sortTable(column);
-        });
-    });
+    document.querySelectorAll('th.sortable').forEach(connectColumnHeader);
 
     // Search functionality
     tableSearch.addEventListener('input', function() {
@@ -500,16 +497,99 @@ function updateTableHeaders() {
         th.textContent = formatColumnName(column) + ' ';
         th.appendChild(sortIcon);
         
-        th.addEventListener('click', function() {
-            sortTable(column);
-        });
-        
         headerRow.appendChild(th);
+        connectColumnHeader(th);
+    });
+    if (columnWidths.size) applyColumnWidths();
+}
+
+function columnHeaders() {
+    return [...document.querySelectorAll('#database-table th[data-column]')];
+}
+
+function clampColumnWidth(width) {
+    return Math.max(MIN_COLUMN_WIDTH, Math.min(MAX_COLUMN_WIDTH, Math.round(width)));
+}
+
+function freezeColumnWidths(headers) {
+    // Snapshot every visible column before resizing any of them, so a narrower
+    // column makes the table narrower instead of redistributing its space.
+    const widths = headers.map(header => [header.dataset.column, header.getBoundingClientRect().width]);
+    widths.forEach(([column, width]) => {
+        if (!columnWidths.has(column)) columnWidths.set(column, clampColumnWidth(width));
+    });
+}
+
+function applyColumnWidths() {
+    const headers = columnHeaders();
+    freezeColumnWidths(headers);
+    let total = 0;
+    for (const header of headers) {
+        const width = columnWidths.get(header.dataset.column);
+        header.style.width = `${width}px`;
+        header.querySelector('.column-resize-handle')?.setAttribute('aria-valuenow', width);
+        total += width;
+    }
+    const table = document.getElementById('database-table');
+    table.style.minWidth = '0';
+    table.style.width = `${total}px`;
+}
+
+function connectColumnHeader(header) {
+    const column = header.dataset.column;
+    header.addEventListener('click', () => sortTable(column));
+
+    const grip = document.createElement('span');
+    grip.className = 'column-resize-handle';
+    grip.tabIndex = 0;
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-orientation', 'vertical');
+    grip.setAttribute('aria-label', `Resize ${formatColumnName(column)} column`);
+    grip.setAttribute('aria-valuemin', MIN_COLUMN_WIDTH);
+    grip.setAttribute('aria-valuemax', MAX_COLUMN_WIDTH);
+    header.append(grip);
+    requestAnimationFrame(() => grip.setAttribute('aria-valuenow', clampColumnWidth(header.getBoundingClientRect().width)));
+    grip.addEventListener('click', event => event.stopPropagation());
+
+    const setWidth = width => {
+        freezeColumnWidths(columnHeaders());
+        columnWidths.set(column, clampColumnWidth(width));
+        applyColumnWidths();
+    };
+
+    let drag;
+    grip.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        grip.focus({ preventScroll: true });
+        grip.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, startX: event.clientX, width: header.getBoundingClientRect().width };
+    });
+    grip.addEventListener('pointermove', event => {
+        if (event.pointerId === drag?.id) setWidth(drag.width + event.clientX - drag.startX);
+    });
+    grip.addEventListener('pointercancel', event => {
+        if (event.pointerId === drag?.id) setWidth(drag.width);
+        drag = null;
+    });
+    grip.addEventListener('lostpointercapture', () => { drag = null; });
+
+    grip.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const width = header.getBoundingClientRect().width;
+        const change = (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 40 : 12);
+        setWidth(event.key === 'Home' ? MIN_COLUMN_WIDTH
+            : event.key === 'End' ? MAX_COLUMN_WIDTH : width + change);
     });
 }
 
 // Reset columns to default
 function resetColumns() {
+    columnWidths.clear();
+    const table = document.getElementById('database-table');
+    table.style.removeProperty('min-width');
+    table.style.removeProperty('width');
     visibleColumns = [
         'Ticker', 
         'Exchange', 

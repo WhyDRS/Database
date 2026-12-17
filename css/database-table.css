@@ -402,4 +402,34 @@
 .data-table td:empty::before {
     content: "—";
     color: rgba(0, 0, 0, 0.3);
-} 
+}
+
+.data-table th {
+    padding-right: 1.1rem;
+}
+
+.column-resize-handle {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 14px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.column-resize-handle::after {
+    content: '';
+    position: absolute;
+    inset: 25% 5px;
+    border-right: 2px solid currentColor;
+    opacity: 0.65;
+}
+
+.column-resize-handle:hover::after,
+.column-resize-handle:focus-visible::after {
+    opacity: 1;
+}
+
+.column-resize-handle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
