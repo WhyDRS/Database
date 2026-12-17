@@ -22,14 +22,16 @@ let pagination = {
     pageSize: 50,
     totalPages: 1
 };
-let visibleColumns = [
-    'Ticker', 
-    'Exchange', 
+const DEFAULT_VISIBLE_COLUMNS = [
+    'Ticker',
+    'Exchange',
     'Company_Name_Issuer',
     'Transfer_Agent',
     'IR_Emails',
     'IR_Phone_Number'
 ];
+const VISIBLE_COLUMNS_KEY = 'whydrs.visibleColumns.v1';
+let visibleColumns = [...DEFAULT_VISIBLE_COLUMNS];
 let allColumns = [];
 
 // Initialize the table
@@ -150,6 +152,8 @@ function tryFetchPath(paths, index) {
             // Extract all column names from the first item
             if (tableData.length > 0) {
                 allColumns = Object.keys(tableData[0]);
+                visibleColumns = restoreColumnPreference(allColumns);
+                updateTableHeaders();
             }
             
             console.log(`Database loaded successfully from ${path}`);
@@ -432,8 +436,7 @@ function showColumnSelector() {
         applyButton.className = 'button primary';
         applyButton.textContent = 'Apply';
         applyButton.addEventListener('click', () => {
-            applyColumnSelection();
-            modal.style.display = 'none';
+            if (applyColumnSelection()) modal.style.display = 'none';
         });
         
         modalFooter.appendChild(cancelButton);
@@ -455,6 +458,10 @@ function showColumnSelector() {
         });
     }
     
+    // Discard unsubmitted checkbox changes when opening the chooser again.
+    modal.querySelectorAll('.column-option input[type="checkbox"]').forEach(checkbox => {
+        checkbox.checked = visibleColumns.includes(checkbox.value);
+    });
     // Show the modal
     modal.style.display = 'flex';
 }
@@ -473,12 +480,13 @@ function applyColumnSelection() {
     // Ensure at least one column is visible
     if (newVisibleColumns.length === 0) {
         alert('Please select at least one column to display.');
-        return;
+        return false;
     }
     
     visibleColumns = newVisibleColumns;
-    updateTableHeaders();
-    renderTable();
+    saveColumnPreference(visibleColumns);
+    refreshVisibleColumns();
+    return true;
 }
 
 // Update table headers based on visible columns
@@ -508,19 +516,44 @@ function updateTableHeaders() {
     });
 }
 
-// Reset columns to default
-function resetColumns() {
-    visibleColumns = [
-        'Ticker', 
-        'Exchange', 
-        'Company_Name_Issuer',
-        'Transfer_Agent',
-        'IR_Emails',
-        'IR_Phone_Number'
-    ];
-    
+function defaultColumns(available) {
+    const configured = DEFAULT_VISIBLE_COLUMNS.filter(column => available.includes(column));
+    return configured.length ? configured : available.slice(0, 1);
+}
+
+function restoreColumnPreference(available) {
+    try {
+        const stored = JSON.parse(localStorage.getItem(VISIBLE_COLUMNS_KEY));
+        if (Array.isArray(stored)) {
+            const valid = [...new Set(stored.filter(column => available.includes(column)))];
+            if (valid.length) return valid;
+        }
+    } catch {
+        // Malformed or unavailable browser storage must not block the table.
+    }
+    return defaultColumns(available);
+}
+
+function saveColumnPreference(columns) {
+    try {
+        if (columns) localStorage.setItem(VISIBLE_COLUMNS_KEY, JSON.stringify(columns));
+        else localStorage.removeItem(VISIBLE_COLUMNS_KEY);
+    } catch {
+        // Still apply changes for the current page if storage is unavailable.
+    }
+}
+
+function refreshVisibleColumns() {
     updateTableHeaders();
-    renderTable();
+    pagination.currentPage = 1;
+    filterTable(tableSearch.value.trim());
+}
+
+// Reset columns to default.
+function resetColumns() {
+    visibleColumns = defaultColumns(allColumns);
+    saveColumnPreference(null);
+    refreshVisibleColumns();
 }
 
 // Format column name for display
