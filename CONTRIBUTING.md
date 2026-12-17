@@ -22,6 +22,8 @@ You might contribute here by:
 - Submitting enhancements, bug fixes, or new features for the source code.
 - Improving documentation and guides.
 
+For local filing review, see the [offline executive compensation extractor](src/scripts/SEC-Executive-Compensation/README.md). It does not update the issuer database.
+
 ## Contributing (For Beginners)
 
 1. You will need to fork the repository by pressing the "Fork" button at the top, then "Create Fork". If you have trouble finding it, press CTRL+F on your keyboard and search "Fork". 
