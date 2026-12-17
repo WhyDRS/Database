@@ -36,6 +36,26 @@ Every 24 hours, this resource is **scraped automatically**, and new items are ad
 - **Search for Entities:** Use the search functionality on the website to find specific companies, brokers (pending), or transfer agents (pending).
 - **Contribute Data:** Volunteer to add or update information by submitting a pull request. You can also report a bug or request a feature in the [Issues tab](https://github.com/WhyDRS/Database/issues).
 
+## Embed the public database
+
+Approved sites can frame the standalone public table, with its own search, column chooser, pagination and WhyDRS.org attribution:
+
+```html
+<iframe
+    src="https://database.whydrs.org/embed"
+    title="WhyDRS public database"
+    width="100%"
+    height="700"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+></iframe>
+```
+
+The example targets the embed route after deployment. Adjust height and width on your page. The table fetches the same public JSON from its own origin and does not require a cross-origin API or exchange data with the parent frame. The popup permissions let the attribution link open the WhyDRS site; the host can omit those permissions if it does not want popup navigation. Interactive clipboard access may be restricted by the host; the table remains readable.
+
+To authorize a new publisher, add its exact HTTPS origin to `frame-ancestors` in the `/embed` rule in [vercel.json](vercel.json). Do not use a wildcard. A site's own policy may also need to allow the database origin in `frame-src`. An embedding permission should not be added to unrelated application pages, and a separate global `frame-ancestors` or `X-Frame-Options` header must not override this route's allowlist. See [Vercel's header configuration](https://vercel.com/docs/project-configuration/vercel-json#headers).
+
 ## 🛠️ Technologies Used
 
 - HTML5

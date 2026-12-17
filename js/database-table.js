@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', function() {
     pageSizeSelect.addEventListener('change', function() {
         pagination.pageSize = parseInt(this.value);
         pagination.currentPage = 1;
+        updatePagination();
         renderTable();
     });
 });
@@ -203,6 +204,7 @@ function sortTable(column) {
     
     // Reset to first page
     pagination.currentPage = 1;
+    updatePagination();
     renderTable();
 }
 

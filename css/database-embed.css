@@ -1,0 +1,27 @@
+.database-embed {
+    margin: 0;
+}
+
+.database-embed .embed-brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 1rem 1rem 0;
+}
+
+.database-embed h1 {
+    font-size: 1.35rem;
+    margin: 0;
+}
+
+.database-embed .embed-note {
+    margin: 0.4rem 1rem 1rem;
+    font-size: 0.9rem;
+}
+
+.database-embed .database-controls,
+.database-embed .database-table {
+    padding: 0.4rem 0;
+}

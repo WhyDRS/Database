@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>WhyDRS Database table</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/database-table.css">
+    <link rel="stylesheet" href="/css/database-embed.css">
+</head>
+<body class="database-embed">
+    <main aria-labelledby="embed-title">
+        <div class="embed-brand">
+            <h1 id="embed-title">WhyDRS Database</h1>
+            <a href="https://whydrs.org/" target="_blank" rel="noopener noreferrer">WhyDRS.org</a>
+        </div>
+        <p class="embed-note">Public reference data, not a live market feed. Empty cells indicate missing data.</p>
+        <section class="database-controls" aria-label="Database controls">
+            <div class="container">
+                <div class="controls-wrapper">
+                    <div class="column-controls">
+                        <button id="select-columns" class="button secondary">Select Columns</button>
+                        <button id="reset-columns" class="button tertiary">Reset Columns</button>
+                    </div>
+                    <div class="search-controls">
+                        <input type="text" id="table-search" placeholder="Search records" aria-label="Search database records">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="database-table">
+            <div class="container">
+                <div class="table-wrapper">
+                    <table id="database-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th data-column="Ticker" class="sortable">Ticker <span class="sort-icon">▲</span></th>
+                                <th data-column="Exchange" class="sortable">Exchange <span class="sort-icon"></span></th>
+                                <th data-column="Company_Name_Issuer" class="sortable">Company Name Issuer <span class="sort-icon"></span></th>
+                                <th data-column="Transfer_Agent" class="sortable">Transfer Agent <span class="sort-icon"></span></th>
+                                <th data-column="IR_Emails" class="sortable">IR Emails <span class="sort-icon"></span></th>
+                                <th data-column="IR_Phone_Number" class="sortable">IR Phone Number <span class="sort-icon"></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Table data will be loaded here via JavaScript -->
+                            <tr>
+                                <td colspan="6" class="loading-message">Loading database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-navigation">
+                    <div class="pagination-controls">
+                        <button id="prev-page" class="button tertiary" disabled>Previous</button>
+                        <span id="page-indicator">Page 1 of 1</span>
+                        <button id="next-page" class="button tertiary" disabled>Next</button>
+                    </div>
+                    <div class="page-size-control">
+                        <label for="page-size">Rows per page:</label>
+                        <select id="page-size">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="/js/database-table.js"></script>
+</body>
+</html>
