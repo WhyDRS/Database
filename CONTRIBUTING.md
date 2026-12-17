@@ -22,6 +22,12 @@ You might contribute here by:
 - Submitting enhancements, bug fixes, or new features for the source code.
 - Improving documentation and guides.
 
+### Report a data correction without Git
+
+Use the [database contribution form](https://forms.gle/deQ6YDoyX4kTNXy28) to report a single correction. In the existing form, include the company ticker and exchange, the field and suggested value, and the public source or how you found it. If known, include the date you checked it. If you don't have a source, describe the uncertainty rather than guessing. Don't include account numbers, private statements, sign-in credentials, or other personal information.
+
+**Proposed form layout for maintainers:** Keep two required prompts: (1) company identifier (ticker and exchange, or company name if unknown) and (2) what field should change and to what value. Put the public source, date checked, and alias in optional fields; do not require email or sign-in. Verify reports before changing data. If the proposal is approved, the form owner should verify the actual published settings in a signed-out session before advertising anonymous submissions. This repository does not change the linked form's fields or collection settings.
+
 ## Contributing (For Beginners)
 
 1. You will need to fork the repository by pressing the "Fork" button at the top, then "Create Fork". If you have trouble finding it, press CTRL+F on your keyboard and search "Fork". 
