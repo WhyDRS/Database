@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const dataTableElement = document.getElementById('data-table');
 
     function loadData() {
-        fetch('Broker-Data/data/DRSGME_Broker_Guides.json')
+        fetch('/Broker-Data/data/DRSGME_Broker_Guides.json')
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -11,16 +11,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 return response.json();
             })
             .then(jsonData => {
-                console.log('JSON Data:', jsonData);
-                if (!jsonData.fields || !jsonData.data || !Array.isArray(jsonData.data) || jsonData.data.length === 0) {
+                if (!Array.isArray(jsonData?.fields) || !jsonData.fields.every(field => typeof field === 'string')
+                    || !Array.isArray(jsonData.data) || !jsonData.data.length || !jsonData.data.every(Array.isArray)) {
                     throw new Error('Data is empty or not in the expected format');
                 }
-                const columns = jsonData.fields.map(field => ({
-                    data: null,
-                    title: field,
-                    render: function (data, type, row, meta) {
-                        return row[meta.col];
-                    }
+                const textRenderer = $.fn.dataTable.render.text();
+                const columns = jsonData.fields.map((field, index) => ({
+                    data: index,
+                    title: textRenderer.display(field),
+                    defaultContent: '',
+                    render: textRenderer
                 }));
                 $(document).ready(function () {
                     var table = $('#data-table').DataTable({

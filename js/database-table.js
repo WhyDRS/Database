@@ -129,7 +129,7 @@ function fetchDatabase() {
 function tryFetchPath(paths, index) {
     if (index >= paths.length) {
         console.error('Failed to load database from all paths');
-        tableBody.innerHTML = '<tr><td colspan="6" class="loading-message">Failed to load database. Please try again later.</td></tr>';
+        showTableStatus('Failed to load database. Please try again later.');
         return;
     }
     
@@ -144,7 +144,8 @@ function tryFetchPath(paths, index) {
             return response.json();
         })
         .then(data => {
-            tableData = data;
+            if (!Array.isArray(data)) throw new Error('Expected an issuer list');
+            tableData = data.filter(item => item && typeof item === 'object' && !Array.isArray(item));
             filteredData = [...tableData];
             
             // Extract all column names from the first item
@@ -272,12 +273,22 @@ function scrollToTableTop() {
     }
 }
 
+function showTableStatus(message) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = visibleColumns.length || 1;
+    cell.className = 'loading-message';
+    cell.textContent = message;
+    row.append(cell);
+    tableBody.replaceChildren(row);
+}
+
 // Render the table with current data and pagination
 function renderTable() {
-    tableBody.innerHTML = '';
+    tableBody.replaceChildren();
     
     if (filteredData.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="6" class="loading-message">No matching records found</td></tr>';
+        showTableStatus('No matching records found');
         return;
     }
     
@@ -484,7 +495,7 @@ function applyColumnSelection() {
 // Update table headers based on visible columns
 function updateTableHeaders() {
     const headerRow = document.querySelector('.data-table thead tr');
-    headerRow.innerHTML = '';
+    headerRow.replaceChildren();
     
     visibleColumns.forEach(column => {
         const th = document.createElement('th');

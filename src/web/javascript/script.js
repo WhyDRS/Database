@@ -44,12 +44,16 @@ const CONFIG = {
      * @param {string} message - The error message to display.
      */
     function showError(message) {
-      elements.loadingOverlay.innerHTML = `
-        <div class="error-message">
-          <p>Error: ${message}</p>
-          <button onclick="window.location.reload()">Retry</button>
-        </div>
-      `;
+      const error = document.createElement('div');
+      error.className = 'error-message';
+      const hint = document.createElement('p');
+      hint.textContent = `Error: ${message}`;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', () => window.location.reload());
+      error.append(hint, retry);
+      elements.loadingOverlay.replaceChildren(error);
     }
   
     /**
@@ -59,9 +63,11 @@ const CONFIG = {
      */
     function initializeDataTable(data, headers) {
       // Create column configurations for DataTables
+      const textRenderer = $.fn.dataTable.render.text();
       const columns = headers.map((header, index) => ({
         data: header, // which property of the row object to display in this column
-        title: header.replace(/_/g, ' '), // convert underscores to spaces for readability
+        title: textRenderer.display(header.replace(/_/g, ' ')),
+        render: textRenderer, // convert underscores to spaces for readability
         visible: CONFIG.defaultVisibleColumns.includes(index) // whether the column is initially visible
       }));
   

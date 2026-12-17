@@ -239,7 +239,7 @@ function initializeAutocomplete(inputElement, type) {
         const query = this.value.trim();
         
         // Clear previous results
-        autocompleteContainer.innerHTML = '';
+        autocompleteContainer.replaceChildren();
         
         // Hide if query is empty
         if (!query || !databaseData.length) {
@@ -250,8 +250,8 @@ function initializeAutocomplete(inputElement, type) {
         // Get suggestions
         const upperQuery = query.toUpperCase();
         const suggestions = databaseData.filter(item => 
-            (item.Ticker && item.Ticker.toUpperCase().startsWith(upperQuery)) || 
-            (item.Company_Name_Issuer && item.Company_Name_Issuer.toUpperCase().includes(upperQuery))
+            (item.Ticker && issuerText(item.Ticker, '').toUpperCase().startsWith(upperQuery)) ||
+            (item.Company_Name_Issuer && issuerText(item.Company_Name_Issuer, '').toUpperCase().includes(upperQuery))
         ).slice(0, 10); // Limit to 10 results
         
         // If no suggestions, hide container
@@ -277,13 +277,13 @@ function initializeAutocomplete(inputElement, type) {
             suggestionItem.className = 'autocomplete-item';
             
             // Display ticker and company name
-            const tickerDisplay = company.Ticker ? company.Ticker : '';
-            const companyDisplay = company.Company_Name_Issuer ? company.Company_Name_Issuer : 'Unnamed Company';
+            const tickerDisplay = issuerText(company.Ticker, '');
+            const companyDisplay = issuerText(company.Company_Name_Issuer, 'Unnamed Company');
             
-            suggestionItem.innerHTML = `
-                <strong>${tickerDisplay}</strong> ${tickerDisplay ? '- ' : ''}${companyDisplay}
-            `.trim();
-            
+            const tickerLabel = document.createElement('strong');
+            tickerLabel.textContent = tickerDisplay;
+            suggestionItem.append(tickerLabel, tickerDisplay ? ` - ${companyDisplay}` : companyDisplay);
+
             // Add click event
             suggestionItem.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -497,7 +497,7 @@ function tryFetchPath(paths, index) {
     if (index >= paths.length) {
         console.error('Failed to load database from all paths');
         if (resultsContainer) {
-            resultsContainer.innerHTML = '<div class="search-result"><h3>Failed to load database. Please try again later.</h3></div>';
+            resultsContainer.replaceChildren(issuerMessage('Failed to load database. Please try again later.'));
         }
         return;
     }
@@ -513,7 +513,8 @@ function tryFetchPath(paths, index) {
             return response.json();
         })
         .then(data => {
-            databaseData = data;
+            if (!Array.isArray(data)) throw new Error('Expected an issuer list');
+            databaseData = data.filter(item => item && typeof item === 'object' && !Array.isArray(item));
             console.log(`Database loaded successfully from ${path}`);
         })
         .catch(error => {
@@ -526,10 +527,10 @@ function tryFetchPath(paths, index) {
 // Search the database
 function searchDatabase(query, exactMatchOnly = false) {
     // Clear previous results
-    resultsContainer.innerHTML = '';
+    resultsContainer.replaceChildren();
     
     if (!databaseData.length) {
-        resultsContainer.innerHTML = '<div class="search-result"><h3>Database not loaded yet. Please try again.</h3></div>';
+        resultsContainer.append(issuerMessage('Database not loaded yet. Please try again.'));
         return;
     }
     
@@ -540,67 +541,116 @@ function searchDatabase(query, exactMatchOnly = false) {
     if (exactMatchOnly) {
         // Only match exact ticker
         results = databaseData.filter(item => 
-            (item.Ticker && item.Ticker.toUpperCase() === upperQuery)
+            (item.Ticker && issuerText(item.Ticker, '').toUpperCase() === upperQuery)
         );
         
         // If no results with exact ticker, try exact company name
         if (results.length === 0) {
             results = databaseData.filter(item => 
-                (item.Company_Name_Issuer && item.Company_Name_Issuer.toUpperCase() === upperQuery)
+                (item.Company_Name_Issuer && issuerText(item.Company_Name_Issuer, '').toUpperCase() === upperQuery)
             );
         }
     } else {
         // Regular search (partial matches)
         results = databaseData.filter(item => 
-            (item.Ticker && item.Ticker.toUpperCase() === upperQuery) || 
-            (item.Company_Name_Issuer && item.Company_Name_Issuer.toUpperCase().includes(upperQuery))
+            (item.Ticker && issuerText(item.Ticker, '').toUpperCase() === upperQuery) ||
+            (item.Company_Name_Issuer && issuerText(item.Company_Name_Issuer, '').toUpperCase().includes(upperQuery))
         );
     }
     
     if (results.length === 0) {
-        resultsContainer.innerHTML = '<div class="search-result"><h3>No results found</h3></div>';
+        resultsContainer.append(issuerMessage('No results found'));
         return;
     }
     
-    // Display results
-    results.forEach(company => {
-        const resultHTML = `
-            <div class="search-result">
-                <h3>${company.Company_Name_Issuer || 'Unnamed Company'}</h3>
-                
-                <div class="result-section">
-                    <h4>Company Information</h4>
-                    <div class="result-details">
-                        <div><strong>Ticker</strong> ${company.Ticker || 'N/A'}</div>
-                        <div><strong>Exchange</strong> ${company.Exchange || 'N/A'}</div>
-                        <div><strong>CUSIP</strong> ${company.CUSIP || 'N/A'}</div>
-                        <div><strong>Shares Outstanding</strong> ${company.Shares_Outstanding || 'N/A'}</div>
-                        <div><strong>CIK</strong> ${company.CIK || 'N/A'}</div>
-                    </div>
-                </div>
-                
-                <div class="result-section">
-                    <h4>Direct Registration Information</h4>
-                    <div class="result-details">
-                        <div><strong>DRS Status</strong> ${company.DRS || 'Not Available'}</div>
-                        <div><strong>Transfer Agent</strong> ${company.Transfer_Agent || 'N/A'}</div>
-                        ${company.TA_URL ? `<div><strong>Transfer Agent Website</strong> <a href="${company.TA_URL}" target="_blank" rel="noopener noreferrer">Visit</a></div>` : '<div><strong>Transfer Agent Website</strong> N/A</div>'}
-                        <div><strong>DTC Member Number</strong> ${company.DTC_Member_Number || 'N/A'}</div>
-                        <div><strong>Percent Shares DRSd</strong> ${company.Percent_Shares_DRSd || 'N/A'}</div>
-                    </div>
-                </div>
-                
-                <div class="result-section">
-                    <h4>Investor Relations</h4>
-                    <div class="result-details">
-                        <div><strong>IR Email</strong> ${company.IR_Emails || 'N/A'}</div>
-                        <div><strong>IR Phone</strong> ${company.IR_Phone_Number || 'N/A'}</div>
-                        ${company.IR_URL ? `<div><strong>IR Website</strong> <a href="${company.IR_URL}" target="_blank" rel="noopener noreferrer">Visit</a></div>` : '<div><strong>IR Website</strong> N/A</div>'}
-                        <div><strong>Company Address</strong> ${company.IR_Company_Address || 'N/A'}</div>
-                    </div>
-                </div>
-            </div>
-        `;
-        resultsContainer.innerHTML += resultHTML;
-    });
+    const fragment = document.createDocumentFragment();
+    results.forEach(company => fragment.append(createIssuerResult(company)));
+    resultsContainer.append(fragment);
+}
+
+function issuerText(value, fallback = 'N/A') {
+    if (typeof value === 'string') return value.trim() ? value : fallback;
+    return typeof value === 'number' && Number.isFinite(value) ? String(value) : fallback;
+}
+
+function issuerWebsite(value) {
+    if (typeof value !== 'string') return null;
+    try {
+        const url = new URL(value);
+        if ((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password) {
+            return url.href;
+        }
+    } catch {
+        // Unavailable URLs are rendered as text, never as a clickable target.
+    }
+    return null;
+}
+
+function issuerMessage(text) {
+    const box = document.createElement('div');
+    box.className = 'search-result';
+    const title = document.createElement('h3');
+    title.textContent = text;
+    box.append(title);
+    return box;
+}
+
+function issuerDetail(label, value, { fallback = 'N/A', website = false } = {}) {
+    const field = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = label;
+    field.append(name, ' ');
+    if (website) {
+        const href = issuerWebsite(value);
+        if (href) {
+            const link = document.createElement('a');
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Visit';
+            field.append(link);
+            return field;
+        }
+    }
+    field.append(website ? fallback : issuerText(value, fallback));
+    return field;
+}
+
+function issuerSection(label, fields) {
+    const section = document.createElement('div');
+    section.className = 'result-section';
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const details = document.createElement('div');
+    details.className = 'result-details';
+    fields.forEach(field => details.append(issuerDetail(...field)));
+    section.append(heading, details);
+    return section;
+}
+
+function createIssuerResult(company) {
+    const card = issuerMessage(issuerText(company.Company_Name_Issuer, 'Unnamed Company'));
+    card.append(
+        issuerSection('Company Information', [
+            ['Ticker', company.Ticker],
+            ['Exchange', company.Exchange],
+            ['CUSIP', company.CUSIP],
+            ['Shares Outstanding', company.Shares_Outstanding],
+            ['CIK', company.CIK],
+        ]),
+        issuerSection('Direct Registration Information', [
+            ['DRS Status', company.DRS, { fallback: 'Not Available' }],
+            ['Transfer Agent', company.Transfer_Agent],
+            ['Transfer Agent Website', company.TA_URL, { website: true }],
+            ['DTC Member Number', company.DTC_Member_Number],
+            ['Percent Shares DRSd', company.Percent_Shares_DRSd],
+        ]),
+        issuerSection('Investor Relations', [
+            ['IR Email', company.IR_Emails],
+            ['IR Phone', company.IR_Phone_Number],
+            ['IR Website', company.IR_URL, { website: true }],
+            ['Company Address', company.IR_Company_Address],
+        ]),
+    );
+    return card;
 }

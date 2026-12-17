@@ -1789,4 +1789,9 @@ nav ul li a:focus::after {
         padding: 10px 12px;
         font-size: 0.9rem;
     }
-} 
+}
+.about-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
