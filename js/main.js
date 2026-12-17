@@ -523,6 +523,23 @@ function tryFetchPath(paths, index) {
         });
 }
 
+// Opens a draft only; nothing is sent unless the visitor submits it.
+function issuerCorrectionUrl(company) {
+    const issuer = company.Ticker || company.Company_Name_Issuer || 'Unknown issuer';
+    const title = 'Issuer data correction: ' + issuer;
+    const body = [
+        'Ticker: ' + (company.Ticker || 'N/A'),
+        'Company: ' + (company.Company_Name_Issuer || 'N/A'),
+        'CIK: ' + (company.CIK || 'N/A'),
+        '',
+        'Field and proposed correction:',
+        '',
+        'Public source URL:'
+    ].join('\n');
+    return 'https://github.com/WhyDRS/Database/issues/new?title='
+        + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+}
+
 // Search the database
 function searchDatabase(query, exactMatchOnly = false) {
     // Clear previous results
@@ -601,6 +618,10 @@ function searchDatabase(query, exactMatchOnly = false) {
                 </div>
             </div>
         `;
-        resultsContainer.innerHTML += resultHTML;
+        resultsContainer.insertAdjacentHTML('beforeend', resultHTML);
+        const correctionLink = document.createElement('a');
+        correctionLink.href = issuerCorrectionUrl(company);
+        correctionLink.textContent = 'Suggest a correction on GitHub';
+        resultsContainer.lastElementChild.append(correctionLink);
     });
 }
