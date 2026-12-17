@@ -5,7 +5,7 @@
     <title>Broker Database</title>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.dataTables.min.css">
-    <link rel="stylesheet" href="Broker-Data/src/web/css/styles.css">
+    <link rel="stylesheet" href="/Broker-Data/src/web/css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -14,6 +14,9 @@
         <div class="loader"></div>
         <p>Loading data, please wait...</p>
     </div>
+    <label for="broker-country">Country or region</label>
+    <select id="broker-country" disabled><option value="">All countries and regions</option></select>
+    <p>Filters the locations listed in the guide, not broker eligibility or availability.</p>
     <table id="data-table" class="hidden">
         <thead>
             <tr></tr>
@@ -23,6 +26,6 @@
     <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
-    <script src="Broker-Data/src/web/javascript/script.js"></script>
+    <script src="/Broker-Data/src/web/javascript/script.js"></script>
 </body>
 </html>
