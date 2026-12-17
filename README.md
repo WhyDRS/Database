@@ -90,3 +90,24 @@ For questions, suggestions, or support, please contact us at hi@whydrs.org.
 ---
 
 *Not your name, not your shares!*
+
+### Collect incorporation jurisdictions from SEC filings
+
+Use `src/scripts/SEC-CTEC-Data/extract_incorporation.py` to prepare a reviewable JSON
+report for selected issuer CIKs:
+
+```sh
+python3 src/scripts/SEC-CTEC-Data/extract_incorporation.py 320193 \
+  --user-agent 'WhyDRS filing research contact@example.org' \
+  --output incorporation-candidates.json
+```
+
+Replace the example agent with your application's name and contact address as
+required by [SEC Fair Access](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
+The script reads the latest eligible filing's Inline XBRL incorporation fact
+for the requested registrant. It never substitutes a headquarters address or an
+older filing when the current value is unclear. The report includes source
+filing URLs and dates. After review, `--apply-missing path/to/copy.db` also fills
+only blank incorporation values in a local SQLite copy; it does not change the
+published JSON snapshot or overwrite curated values. Preserve the evidence
+report alongside any proposed data update.
