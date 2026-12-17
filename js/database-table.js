@@ -214,8 +214,8 @@ function filterTable(query) {
         const upperQuery = query.toUpperCase();
         filteredData = tableData.filter(item => {
             return visibleColumns.some(column => {
-                const value = item[column];
-                return value && value.toString().toUpperCase().includes(upperQuery);
+                const value = displayIssuerValue(column, item[column]);
+                return String(value).toUpperCase().includes(upperQuery);
             });
         });
     }
@@ -290,7 +290,7 @@ function renderTable() {
         
         visibleColumns.forEach((column, index) => {
             const cell = document.createElement('td');
-            cell.textContent = item[column] || '';
+            cell.textContent = displayIssuerValue(column, item[column]);
             
             // Make email and phone number cells copyable
             if (column === 'IR_Emails' || column === 'IR_Phone_Number') {

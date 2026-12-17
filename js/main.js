@@ -523,6 +523,14 @@ function tryFetchPath(paths, index) {
         });
 }
 
+const DRS_DISCLOSURE_FIELDS = new Set(['DRS', 'Percent_Shares_DRSd']);
+
+function displayIssuerValue(column, value) {
+    if (!DRS_DISCLOSURE_FIELDS.has(column)) return value ?? '';
+    const disclosure = String(value ?? '').trim();
+    return !disclosure || /^n\s*\/\s*a$/i.test(disclosure) ? 'Undisclosed' : disclosure;
+}
+
 // Search the database
 function searchDatabase(query, exactMatchOnly = false) {
     // Clear previous results
@@ -582,11 +590,11 @@ function searchDatabase(query, exactMatchOnly = false) {
                 <div class="result-section">
                     <h4>Direct Registration Information</h4>
                     <div class="result-details">
-                        <div><strong>DRS Status</strong> ${company.DRS || 'Not Available'}</div>
+                        <div><strong>Shares Registered (DRS)</strong> <span data-drs-count></span></div>
                         <div><strong>Transfer Agent</strong> ${company.Transfer_Agent || 'N/A'}</div>
                         ${company.TA_URL ? `<div><strong>Transfer Agent Website</strong> <a href="${company.TA_URL}" target="_blank" rel="noopener noreferrer">Visit</a></div>` : '<div><strong>Transfer Agent Website</strong> N/A</div>'}
                         <div><strong>DTC Member Number</strong> ${company.DTC_Member_Number || 'N/A'}</div>
-                        <div><strong>Percent Shares DRSd</strong> ${company.Percent_Shares_DRSd || 'N/A'}</div>
+                        <div><strong>Percent Shares DRSd</strong> <span data-drs-percent></span></div>
                     </div>
                 </div>
                 
@@ -601,6 +609,9 @@ function searchDatabase(query, exactMatchOnly = false) {
                 </div>
             </div>
         `;
-        resultsContainer.innerHTML += resultHTML;
+        resultsContainer.insertAdjacentHTML('beforeend', resultHTML);
+        const result = resultsContainer.lastElementChild;
+        result.querySelector('[data-drs-count]').textContent = displayIssuerValue('DRS', company.DRS);
+        result.querySelector('[data-drs-percent]').textContent = displayIssuerValue('Percent_Shares_DRSd', company.Percent_Shares_DRSd);
     });
 }
