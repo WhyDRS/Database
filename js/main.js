@@ -601,6 +601,73 @@ function searchDatabase(query, exactMatchOnly = false) {
                 </div>
             </div>
         `;
-        resultsContainer.innerHTML += resultHTML;
+        resultsContainer.insertAdjacentHTML('beforeend', resultHTML);
+        resultsContainer.lastElementChild.append(issuerProvenance(company));
     });
+}
+
+
+// A row timestamp does not establish the provenance of individual fields.
+function formatRecordTimestamp(value) {
+    if (typeof value !== 'string') return '';
+    const match = value.trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})Z?$/);
+    if (!match) return '';
+    const iso = `${match[1]}T${match[2]}Z`;
+    const time = new Date(iso);
+    if (!Number.isFinite(time.getTime()) || time.toISOString().slice(0, 19) !== iso.slice(0, 19)) return '';
+    return `${match[1]} ${match[2]} UTC`;
+}
+
+function provenanceLink(value) {
+    if (typeof value !== 'string') return '';
+    try {
+        const url = new URL(value);
+        if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+    } catch {
+        // Missing or unverifiable links are not presented as sources.
+    }
+    return '';
+}
+
+function issuerProvenance(company) {
+    const details = document.createElement('details');
+    details.className = 'result-section';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Data sources and dates';
+    const record = document.createElement('p');
+    record.textContent = `Record timestamp: ${formatRecordTimestamp(company.Timestamps_UTC) || 'Not recorded'}`;
+    const definitions = [
+        ['Ticker', 'Ticker', 'SEC ticker and exchange data'],
+        ['CIK', 'CIK', 'SEC issuer profile'],
+        ['CUSIP', 'CUSIP', 'Issuer filings or official issuer materials'],
+        ['Shares_Outstanding', 'Shares outstanding', 'Quarterly or annual filing cover page'],
+        ['Transfer_Agent', 'Transfer agent', 'Issuer investor relations or annual report'],
+        ['DRS', 'DRS share count', 'Issuer disclosure, when available'],
+        ['Percent_Shares_DRSd', 'DRS ownership percentage', 'Issuer disclosure, when available'],
+    ];
+    const list = document.createElement('dl');
+    for (const [key, label, suggested] of definitions) {
+        const title = document.createElement('dt');
+        title.textContent = label;
+        const data = document.createElement('dd');
+        const item = company.Source_Metadata?.[key];
+        const url = provenanceLink(item?.url);
+        if (url) {
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.textContent = 'View cited source';
+            data.append(anchor);
+        } else {
+            data.textContent = `Source not recorded. Where to check: ${suggested}.`;
+        }
+        const period = typeof item?.period === 'string' ? item.period.trim() : '';
+        if (/^\d{4}(?:-Q[1-4])?$/.test(period)) data.append(` Reporting period: ${period}.`);
+        const verified = formatRecordTimestamp(item?.verified_at);
+        if (verified) data.append(` Verified: ${verified}.`);
+        list.append(title, data);
+    }
+    details.append(summary, record, list);
+    return details;
 }

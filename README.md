@@ -25,7 +25,7 @@ Every 24 hours, this resource is **scraped automatically**, and new items are ad
 ## Features
 
 - **Comprehensive Data:** Includes information on companies, brokers (pending), and transfer agents (pending).
-- **Automated Updates:** Data is refreshed every 24 hours to ensure accuracy.
+- **Curated Snapshot:** A scheduled SEC ticker and exchange feed helps maintain issuer identifiers. The browser table is not a live feed, and source and verification dates can be absent.
 - **Free Access:** All data is freely available for use and access.
 - **User Contributions:** Volunteers can add missing information to enhance the database.
 - **Search Functionality:** Easily search for specific entities of interest.
@@ -77,7 +77,9 @@ To run this project locally:
 
 ## 🤝 Contributing
 
-Contributions to improve the WhyDRS front-end are welcome! Please feel free to submit a pull request or open an issue.
+Contributions to improve the WhyDRS front-end are welcome. We especially need help finding original issuer or SEC sources, verifying missing or outdated fields, improving extraction scripts, and reviewing import results before they are published.
+
+When a source is known, an issuer record can include optional `Source_Metadata` keyed by the original field name. Each item supports an original HTTPS `url`, an optional `period` such as `2025-Q3`, and an optional UTC `verified_at` timestamp such as `2025-11-01T20:15:00Z`. Record the period from the original disclosure and use the verification timestamp only when someone actually verified the value. Leave any missing fields out rather than guessing. The existing `Timestamps_UTC` is displayed separately as a row timestamp, not as the verification date for individual values.
 
 ## 📄 License
 

@@ -149,7 +149,7 @@ function tryFetchPath(paths, index) {
             
             // Extract all column names from the first item
             if (tableData.length > 0) {
-                allColumns = Object.keys(tableData[0]);
+                allColumns = Object.keys(tableData[0]).filter(column => column !== 'Source_Metadata');
             }
             
             console.log(`Database loaded successfully from ${path}`);
