@@ -22,6 +22,10 @@ You might contribute here by:
 - Submitting enhancements, bug fixes, or new features for the source code.
 - Improving documentation and guides.
 
+### Direct purchase plan references
+
+Add a record to [the purchase-plan source list](js/purchase-plan-sources.js) only after a public issuer or transfer-agent page explicitly identifies the purchase plan for that security. Key the record by the SEC CIK (without leading zeros) and the nine-character CUSIP from the issuer row. Record the source name and date checked. Use the public HTTPS information page, not a search result, generic transfer-agent home page, login screen, or order link. If the plan can no longer be verified, remove the reference rather than implying that online enrollment is available. These references do not change the existing `Online_Purchase` field.
+
 ## Contributing (For Beginners)
 
 1. You will need to fork the repository by pressing the "Fork" button at the top, then "Create Fork". If you have trouble finding it, press CTRL+F on your keyboard and search "Fork". 

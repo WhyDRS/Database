@@ -581,7 +581,7 @@ function searchDatabase(query, exactMatchOnly = false) {
                 
                 <div class="result-section">
                     <h4>Direct Registration Information</h4>
-                    <div class="result-details">
+                    <div class="result-details direct-registration-details">
                         <div><strong>DRS Status</strong> ${company.DRS || 'Not Available'}</div>
                         <div><strong>Transfer Agent</strong> ${company.Transfer_Agent || 'N/A'}</div>
                         ${company.TA_URL ? `<div><strong>Transfer Agent Website</strong> <a href="${company.TA_URL}" target="_blank" rel="noopener noreferrer">Visit</a></div>` : '<div><strong>Transfer Agent Website</strong> N/A</div>'}
@@ -601,6 +601,12 @@ function searchDatabase(query, exactMatchOnly = false) {
                 </div>
             </div>
         `;
-        resultsContainer.innerHTML += resultHTML;
+        resultsContainer.insertAdjacentHTML('beforeend', resultHTML);
+        if (typeof addPurchasePlanInformation === 'function') {
+            addPurchasePlanInformation(
+                resultsContainer.lastElementChild.querySelector('.direct-registration-details'),
+                company
+            );
+        }
     });
 }
